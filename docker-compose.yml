@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # Сервис приветствий (Порт 3001)
+  greeting:
+    build: ./greeting-service
+    ports:
+      - "3001:3001"
+    restart: always
+
+  # Сервис пользователей (Порт 3002)
+  user:
+    build: ./user-service
+    ports:
+      - "3002:3002"
+    restart: always
+
+  # Сервис-композитор / API Gateway (Порт 3000)
+  composer:
+    build: ./composer-service
+    ports:
+      - "3000:3000"
+    environment:
+      - GREETING_SERVICE_URL=http://greeting:3001
+      - USER_SERVICE_URL=http://user:3002
+    depends_on:
+      - greeting
+      - user
+    restart: always
